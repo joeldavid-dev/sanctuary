@@ -21,11 +21,11 @@ if (!isDev) {
 ffmpeg.setFfmpegPath(ffmpegPathFinal);
 
 async function generateColorPalette(fileName, imageCachePath, filePath = null, fileType = 'image', customName = null) {
-    let appContrastLight, appContrastDark, finalImgPath;
+    let finalImgPath;
 
     if (fileName === 'custom') {
         if (fileType === 'image') {
-            // Si es una imagen persolanizada, utiliza la fuente original.
+            // Si es una imagen personalizada, utiliza la fuente original.
             finalImgPath = filePath;
         } else {
             // Si es un video personalizado, obtiene un frame del video y lo guarda
@@ -45,32 +45,70 @@ async function generateColorPalette(fileName, imageCachePath, filePath = null, f
         copyImageToCache(imgAsarPath, finalImgPath);
     }
 
-    // Extracción del color dominante
-    const dominantColor = getDominantColor(finalImgPath);
-    const colorluminance = perceivedLuminance(dominantColor);
-    const isLight = colorluminance > 0.5; // true = light, false = dark
-    //console.log("Dominant color: " + dominantColor + " Type: " + (isLight ? "light" : "dark"));
-    //console.log("Perceived luminance: " + colorluminance);
+    // Extracción de los colores de la imagen
+    const { sortedColors, totalCount } = getColorFrequencies(finalImgPath);
+    const dominantColor = getDominantColor(sortedColors);
+    const secondaryColor = getSecondaryColor(sortedColors, totalCount, dominantColor);
 
-    let adjustedColor;
-    if (isLight) {
-        appContrastLight = `rgb(${dominantColor[0]}, ${dominantColor[1]}, ${dominantColor[2]})`;
-        adjustedColor = adjustLightness(dominantColor, 0.45 - colorluminance);
-        appContrastDark = `rgb(${adjustedColor[0]}, ${adjustedColor[1]}, ${adjustedColor[2]})`;
-    }
-    else {
-        appContrastDark = `rgb(${dominantColor[0]}, ${dominantColor[1]}, ${dominantColor[2]})`;
-        adjustedColor = adjustLightness(dominantColor, 0.55 - colorluminance);
-        appContrastLight = `rgb(${adjustedColor[0]}, ${adjustedColor[1]}, ${adjustedColor[2]})`;
-    }
+    // Los colores predominantes salen del color dominante y los de contraste del
+    // segundo color más presente. Cada uno se lleva a un rango de luminancia
+    // percibida; si el color ya está dentro del rango, se conserva tal cual.
+    const dominantDark = fitLuminance(dominantColor, 0.10, 0.20, 0.6);
+    const dominantLight = fitLuminance(dominantColor, 0.85, 0.93, 0.6);
 
-    //console.log("Adjusted color luminance: " + perceivedLuminance(adjustedColor) + " type: " + (perceivedLuminance(adjustedColor) > 0.5 ? "light" : "dark"));
-    const result = {
-        appContrastLight,
-        appContrastDark
-    }
-    return result;
+    const palette = {
+        // Color predominante oscuro: para usar como fondo en modo oscuro
+        appDominantDark: toRgbString(dominantDark),
+        appDominantDarkTranslucent: toRgbaString(dominantDark, 0.6),
+        appDominantDarkOverlayUi: toRgbaString(dominantDark, 0.8),
+        // Color predominante claro: para usar como fondo en modo claro
+        appDominantLight: toRgbString(dominantLight),
+        appDominantLightTranslucent: toRgbaString(dominantLight, 0.6),
+        appDominantLightOverlayUi: toRgbaString(dominantLight, 0.8),
+        // Color de contraste oscuro: visible sobre fondos claros (modo claro)
+        appContrastDark: toRgbString(fitLuminance(secondaryColor, 0.25, 0.40)),
+        // Color de contraste claro: visible sobre fondos oscuros (modo oscuro)
+        appContrastLight: toRgbString(fitLuminance(secondaryColor, 0.65, 0.85)),
+    };
+
+    return palette;
 };
+
+function toRgbString(rgb) {
+    return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+}
+
+function toRgbaString(rgb, alpha) {
+    return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+}
+
+/*
+ * Ajusta la luminosidad (HSL) del color hasta que su luminancia percibida quede
+ * dentro de [minLum, maxLum], conservando el tono. Opcionalmente limita la
+ * saturación (útil para fondos, donde un color muy saturado resulta molesto).
+ */
+function fitLuminance(rgb, minLum, maxLum, maxSaturation = 1) {
+    let [h, s, l] = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+    s = Math.min(s, maxSaturation);
+
+    const current = perceivedLuminance(hslToRgb(h, s, l));
+    if (current >= minLum && current <= maxLum) {
+        return hslToRgb(h, s, l);
+    }
+
+    const target = current < minLum ? minLum : maxLum;
+
+    // Búsqueda binaria sobre la luminosidad HSL: la luminancia percibida crece
+    // de forma monótona con L para un mismo tono y saturación.
+    let low = 0, high = 1;
+    for (let i = 0; i < 20; i++) {
+        const mid = (low + high) / 2;
+        if (perceivedLuminance(hslToRgb(h, s, mid)) < target) low = mid;
+        else high = mid;
+    }
+
+    return hslToRgb(h, s, (low + high) / 2);
+}
 
 function copyImageToCache(imgAsarPath, finalImgPath) {
     // Copiamos la imagen al file system real
@@ -111,17 +149,20 @@ function getPixels(imagePath) {
     throw new Error("Formato no soportado");
 }
 
-function getDominantColor(imagePath) {
+/*
+ * Cuenta cuántas veces aparece cada color (cuantizado) en la imagen y devuelve la
+ * lista ordenada de más a menos frecuente, junto con el total de muestras.
+ */
+function getColorFrequencies(imagePath) {
     const { data } = getPixels(imagePath);
     const colorMap = new Map();
+    let totalCount = 0;
 
     for (let i = 0; i < data.length; i += 512) { // saltar algunos pixeles para mejorar performance
         const r = data[i];
         const g = data[i + 1];
         const b = data[i + 2];
-        //const a = data[i + 3];
-
-        //if (a < 128) continue; // ignora transparencia
+        totalCount++;
 
         // cuantización para agrupar colores
         const key = `${r >> 4 << 4},${g >> 4 << 4},${b >> 4 << 4}`;
@@ -129,43 +170,81 @@ function getDominantColor(imagePath) {
             colorMap.set(key, (colorMap.get(key) || 0) + 1);
     }
 
-    let selectedColor = 0;
-    let dominant = null;
+    const sortedColors = Array.from(colorMap.entries())
+        .sort((a, b) => b[1] - a[1])
+        .map(([key, count]) => ({ rgb: key.split(',').map(Number), count }));
 
-    // Ordenar el colorMap por colores más frecuentes
-    const sortedColors = Array.from(colorMap.entries()).sort((a, b) => b[1] - a[1]);
-    for (const [color, count] of sortedColors) {
-        // Encontrar el color dominante que cumpla con la luminancia
-        const rgb = color.split(',').map(Number);
+    return { sortedColors, totalCount };
+}
+
+function getDominantColor(sortedColors) {
+    // El color más frecuente que no sea demasiado oscuro ni demasiado claro
+    for (const { rgb } of sortedColors) {
         const luminance = perceivedLuminance(rgb);
-        if (luminance > 0.2 && luminance < 0.8) {
-            dominant = rgb;
-            break;
-        }
-        selectedColor++;
+        if (luminance > 0.2 && luminance < 0.8) return rgb;
     }
-
-    //console.log(`Selected color index: ${selectedColor} out of ${sortedColors.length}`);
 
     // Si no se encontró ningún color adecuado, usar el más frecuente
-    if (!dominant) {
-        const [color] = sortedColors[0];
-        dominant = color.split(',').map(Number);
+    return sortedColors[0].rgb;
+}
+
+// Parámetros para elegir el color secundario
+const HUE_SECTORS = 12;              // sectores de 30° para agrupar tonos
+const MIN_HUE_DISTANCE = 40 / 360;   // distancia mínima de tono respecto al dominante
+const MIN_CHROMA = 0.15;             // descarta grises y colores casi blancos o negros
+const MIN_PRESENCE = 0.03;           // el tono debe cubrir al menos el 3% de la imagen
+const GRAY_DOMINANT_SATURATION = 0.15; // por debajo, el dominante se considera gris
+
+/*
+ * Busca el segundo color más dominante: el tono con más presencia en la imagen que
+ * se distinga claramente del dominante. Las frecuencias se suman por sector de
+ * tono, porque la cuantización reparte un mismo color en muchas celdas y la
+ * segunda celda más frecuente suele ser una variación del dominante.
+ * Si no hay ninguno con presencia suficiente, devuelve el dominante.
+ */
+function getSecondaryColor(sortedColors, totalCount, dominantColor) {
+    const [dominantHue, dominantSat] = rgbToHsl(...dominantColor);
+    const dominantIsGray = dominantSat < GRAY_DOMINANT_SATURATION;
+
+    // Peso total de cada sector y su color más frecuente como representante
+    const sectors = new Map();
+    for (const { rgb, count } of sortedColors) {
+        // Se usa el croma y no la saturación HSL: en colores muy claros u oscuros
+        // la saturación HSL es alta aunque apenas tengan color, y su tono es ruido.
+        const luminance = perceivedLuminance(rgb);
+        if (chroma(rgb) < MIN_CHROMA || luminance < 0.15 || luminance > 0.9) continue;
+        const [h] = rgbToHsl(...rgb);
+
+        const sector = Math.floor(h * HUE_SECTORS) % HUE_SECTORS;
+        const entry = sectors.get(sector);
+        if (entry) entry.weight += count;
+        else sectors.set(sector, { weight: count, rgb, hue: h }); // sortedColors va de más a menos frecuente
     }
 
-    return dominant;
+    let best = null;
+    for (const entry of sectors.values()) {
+        if (entry.weight / totalCount < MIN_PRESENCE) continue;
+        if (!dominantIsGray && hueDistance(entry.hue, dominantHue) < MIN_HUE_DISTANCE) continue;
+        if (!best || entry.weight > best.weight) best = entry;
+    }
+
+    return best ? best.rgb : dominantColor;
+}
+
+function chroma(rgb) {
+    // Cuánto color tiene realmente: diferencia entre el canal mayor y el menor (0 a 1)
+    return (Math.max(...rgb) - Math.min(...rgb)) / 255;
+}
+
+function hueDistance(h1, h2) {
+    // Distancia circular entre dos tonos en el rango [0, 1)
+    const d = Math.abs(h1 - h2);
+    return Math.min(d, 1 - d);
 }
 
 function perceivedLuminance(rgb) {
     // Cálculo de luminancia percibida, fórmula ITU-R BT.601
     return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
-}
-
-function adjustLightness(rgb, percent) {
-    let [r, g, b] = rgb;
-    let [h, s, l] = rgbToHsl(r, g, b);
-    l = Math.min(1, Math.max(0, l + percent)); // Asegura que esté entre 0 y 1
-    return hslToRgb(h, s, l);
 }
 
 function rgbToHsl(r, g, b) {

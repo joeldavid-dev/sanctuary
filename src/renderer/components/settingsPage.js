@@ -17,6 +17,7 @@ export async function createSettingsPage(superuser) {
     const customWallpaperName = await window.sanctuaryAPI.getSetting('customWallpaperName');
     const customWallpaperType = await window.sanctuaryAPI.getSetting('customWallpaperType');
     const runInBackground = await window.sanctuaryAPI.getSetting('runInBackground');
+    const colorfulTheme = await window.sanctuaryAPI.getSetting('colorfulTheme');
     const paths = (await window.sanctuaryAPI.getPaths());
 
     // Elementos HTML ya existentes que se usarán
@@ -33,6 +34,7 @@ export async function createSettingsPage(superuser) {
     const motionSwitch = document.getElementById('motion-toggle-input');
     const motionSwitchArea = document.getElementById('motion-switch-area');
     const backgroundSwitch = document.getElementById('background-toggle-input');
+    const colorfulThemeSwitch = document.getElementById('colorful-theme-toggle-input');
 
     // Llenar los datos del perfil
     profileInitial.textContent = superuser.name.charAt(0).toUpperCase();
@@ -77,6 +79,9 @@ export async function createSettingsPage(superuser) {
 
     // Configurar el estado inicial del switch de ejecución en segundo plano
     backgroundSwitch.checked = runInBackground;
+
+    // Configurar el estado inicial del switch de tema colorido
+    colorfulThemeSwitch.checked = colorfulTheme;
 };
 
 function getSettingsHTML(translations, constants) {
@@ -138,6 +143,13 @@ function getSettingsHTML(translations, constants) {
                         </label>
                     </div>
                     <p class="minimum-text centered-text">${translations['background-motion-info']}</p>
+                    <div class="horizontal-flex centered spaced minimal-margin-left-right">
+                        <p>${translations['colorful-theme']}</p>
+                        <label class="switch">
+                            <input type="checkbox" id="colorful-theme-toggle-input">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
                 </div>
             </div>
 

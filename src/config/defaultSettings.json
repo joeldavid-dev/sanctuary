@@ -8,6 +8,12 @@
     "appDarkTransparent": "rgba(10, 10, 10, 0.6)",
     "appContrastLight": "none",
     "appContrastDark": "none",
+    "appDominantLight": "none",
+    "appDominantLightTranslucent": "none",
+    "appDominantLightOverlayUi": "none",
+    "appDominantDark": "none",
+    "appDominantDarkTranslucent": "none",
+    "appDominantDarkOverlayUi": "none",
     "language": "system",
     "welcomeMessageDisplayed": false,
     "customWallpaperPath": "none",
@@ -16,5 +22,6 @@
     "orderBy": "created-at",
     "orderDirection": "asc",
     "lastPage": "keys",
-    "runInBackground": false
+    "runInBackground": false,
+    "colorfulTheme": false
 }

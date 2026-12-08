@@ -237,6 +237,7 @@
         "lock-wallpaper": "Låseskjerm-bakgrunn",
         "background-motion": "Bakgrunnsbevegelse",
         "background-motion-info": "Bakgrunnsbevegelse kan påvirke ytelsen på enkelte enheter.",
+        "colorful-theme": "Fargerikt tema",
         "general": "Generelt",
         "run-in-background": "Kjør i bakgrunnen",
         "run-in-background-info": "Appen fortsetter å kjøre i systemstatusfeltet når vinduet lukkes.",

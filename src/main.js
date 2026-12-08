@@ -177,14 +177,11 @@ app.whenReady().then(async () => {
             writeLog('Error al comprobar actualizaciones: ' + err.message);
         });
     } catch (error) {
-        writeLog('Error crítico al iniciar la app: ' + err.message)
+        writeLog('Error crítico al iniciar la app: ' + error.message)
     }
 });
 
 async function startApp() {
-    // Cargar la pantalla de carga
-    mainWindow.loadFile('src/views/splash-screen.html');
-
     // Cargar configuraciones
     await loadSettings();
     // Cargar correcciones de versiones antiguas
@@ -194,9 +191,10 @@ async function startApp() {
     // Crear el ícono de bandeja si está configurado
     syncTray();
     // Generar colores si es necesario
-    const contrastLight = getSetting('appContrastLight');
-    const contrastDark = getSetting('appContrastDark');
-    if (contrastLight == 'none' || contrastDark == 'none') await genColors();
+    if (GENERATED_COLOR_KEYS.some(key => getSetting(key) == 'none')) await genColors();
+
+    // Cargar la pantalla de carga
+    mainWindow.loadFile('src/views/splash-screen.html');
 
     // Verificar si existe un usuario creado
     const userExists = await getUserStatus();
@@ -322,6 +320,13 @@ async function loadSettings() {
     }
 };
 
+// Colores generados a partir del fondo de pantalla (ver utils/colorGenerator.js)
+const GENERATED_COLOR_KEYS = [
+    'appDominantDark', 'appDominantDarkTranslucent', 'appDominantDarkOverlayUi',
+    'appDominantLight', 'appDominantLightTranslucent', 'appDominantLightOverlayUi',
+    'appContrastDark', 'appContrastLight'
+];
+
 async function genColors() {
     try {
         const colorStyle = getSetting('colorStyle');
@@ -335,13 +340,11 @@ async function genColors() {
                 const customWallpaperName = getSetting('customWallpaperName');
                 const customWallpaperType = getSetting('customWallpaperType');
                 const genColors = await cg.generateColorPalette('custom', imageCachePath, customWallpaperPath, customWallpaperType, customWallpaperName);
-                settings['appContrastLight'] = genColors.appContrastLight;
-                settings['appContrastDark'] = genColors.appContrastDark;
+                for (const key of GENERATED_COLOR_KEYS) settings[key] = genColors[key];
             }
             else {
                 const genColors = await cg.generateColorPalette(wallpaper, imageCachePath);
-                settings['appContrastLight'] = genColors.appContrastLight;
-                settings['appContrastDark'] = genColors.appContrastDark;
+                for (const key of GENERATED_COLOR_KEYS) settings[key] = genColors[key];
             }
         }
     }

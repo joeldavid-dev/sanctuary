@@ -237,6 +237,7 @@
         "lock-wallpaper": "Fondo de bloqueo",
         "background-motion": "Movimiento de fondo",
         "background-motion-info": "El movimiento de fondo puede afectar el rendimiento en algunos dispositivos.",
+        "colorful-theme": "Tema colorido",
         "general": "General",
         "run-in-background": "Ejecutar en segundo plano",
         "run-in-background-info": "La aplicación seguirá ejecutándose en la bandeja del sistema al cerrar la ventana.",

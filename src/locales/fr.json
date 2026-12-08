@@ -237,6 +237,7 @@
         "lock-wallpaper": "Fond d'écran de verrouillage",
         "background-motion": "Mouvement de l'arrière-plan",
         "background-motion-info": "Le mouvement de l'arrière-plan peut affecter les performances sur certains appareils.",
+        "colorful-theme": "Thème coloré",
         "general": "Général",
         "run-in-background": "Exécuter en arrière-plan",
         "run-in-background-info": "L'application continuera de fonctionner dans la barre d'état système lorsque la fenêtre est fermée.",

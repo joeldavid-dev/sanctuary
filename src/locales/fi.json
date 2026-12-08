@@ -237,6 +237,7 @@
         "lock-wallpaper": "Lukitusnäytön tausta",
         "background-motion": "Taustan liike",
         "background-motion-info": "Taustan liike voi vaikuttaa suorituskykyyn joillakin laitteilla.",
+        "colorful-theme": "Värikäs teema",
         "general": "Yleiset",
         "run-in-background": "Suorita taustalla",
         "run-in-background-info": "Sovellus jatkaa toimintaansa ilmaisinalueella, kun ikkuna suljetaan.",

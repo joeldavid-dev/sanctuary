@@ -237,6 +237,7 @@
         "lock-wallpaper": "ロック画面の壁紙",
         "background-motion": "背景モーション",
         "background-motion-info": "背景モーションは、一部のデバイスでパフォーマンスに影響を与える可能性があります。",
+        "colorful-theme": "カラフルテーマ",
         "general": "一般",
         "run-in-background": "バックグラウンドで実行",
         "run-in-background-info": "ウィンドウを閉じてもアプリはシステムトレイで実行され続けます。",

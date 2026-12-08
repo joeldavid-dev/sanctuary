@@ -237,6 +237,7 @@
         "lock-wallpaper": "Sfondo di blocco",
         "background-motion": "Movimento dello sfondo",
         "background-motion-info": "Il movimento dello sfondo può influire sulle prestazioni su alcuni dispositivi.",
+        "colorful-theme": "Tema colorato",
         "general": "Generale",
         "run-in-background": "Esegui in background",
         "run-in-background-info": "L'app continuerà a funzionare nella barra delle applicazioni quando la finestra viene chiusa.",
