@@ -160,6 +160,13 @@ document.addEventListener("DOMContentLoaded", async () => {
             visualWallpaper.innerHTML = `<img class="img-wallpaper" src="${finalWallpaper}">`
         }
 
+        // El panel de login usa un desenfoque coloreado con el tema colorido y uno
+        // saturado sin él.
+        const colorfulTheme = await window.sanctuaryAPI.getSetting('colorfulTheme');
+        const loginPanel = document.querySelector('.login-panel');
+        loginPanel.classList.toggle('colored-blur', !!colorfulTheme);
+        loginPanel.classList.toggle('colored-saturate-blur', !colorfulTheme);
+
         // Aplicar tema si es estático o generado
         if (colorStyle === "generate") {
             const appContrastLight = await window.sanctuaryAPI.getSetting('appContrastLight');
@@ -171,7 +178,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             // Con el tema colorido, los colores claro y oscuro de la app (y sus variantes
             // translúcidas) toman los colores predominantes del fondo. Sin él, se dejan
             // los valores de la hoja de estilos.
-            const colorfulTheme = await window.sanctuaryAPI.getSetting('colorfulTheme');
             for (const [cssVar, settingKey] of DOMINANT_COLOR_VARS) {
                 if (colorfulTheme) {
                     const value = await window.sanctuaryAPI.getSetting(settingKey);
