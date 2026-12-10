@@ -163,9 +163,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         // El panel de login usa un desenfoque coloreado con el tema colorido y uno
         // saturado sin él.
         const colorfulTheme = await window.sanctuaryAPI.getSetting('colorfulTheme');
-        const loginPanel = document.querySelector('.login-panel');
-        loginPanel.classList.toggle('colored-blur', !!colorfulTheme);
-        loginPanel.classList.toggle('colored-saturate-blur', !colorfulTheme);
+        const loginPanel = document.getElementById('login-panel');
+        loginPanel.classList.toggle('colored-saturated-blur', colorfulTheme);
+        loginPanel.classList.toggle('colored-saturate-blur-translucent', !colorfulTheme);
 
         // Aplicar tema si es estático o generado
         if (colorStyle === "generate") {

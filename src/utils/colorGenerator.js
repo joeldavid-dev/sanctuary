@@ -53,8 +53,8 @@ async function generateColorPalette(fileName, imageCachePath, filePath = null, f
     // Los colores predominantes salen del color dominante y los de contraste del
     // segundo color más presente. Cada uno se lleva a un rango de luminancia
     // percibida; si el color ya está dentro del rango, se conserva tal cual.
-    const dominantDark = fitLuminance(dominantColor, 0.10, 0.20, 0.6);
-    const dominantLight = fitLuminance(dominantColor, 0.85, 0.93, 0.6);
+    const dominantDark = fitLuminance(dominantColor, 0.05, 0.10, 0.6);
+    const dominantLight = fitLuminance(dominantColor, 0.93, 0.95, 0.6);
 
     const palette = {
         // Color predominante oscuro: para usar como fondo en modo oscuro

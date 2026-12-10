@@ -354,6 +354,12 @@ pre,
 }
 
 .colored-saturate-blur {
+    background: var(--app_light_overlay_ui);
+    filter: saturate(2);
+    backdrop-filter: blur(50px);
+}
+
+.colored-saturate-blur-translucent {
     background: var(--app_light_translucent);
     filter: saturate(2);
     backdrop-filter: blur(50px);
@@ -1632,6 +1638,10 @@ input:checked+.slider::before {
     }
 
     .colored-saturate-blur {
+        background: var(--app_dark_overlay_ui);
+    }
+
+    .colored-saturate-blur-translucent {
         background: var(--app_dark_translucent);
     }
 
